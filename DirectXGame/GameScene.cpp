@@ -89,12 +89,7 @@ void GameScene::Initialize() {
 // 更新
 void GameScene::Update() {
 
-	// プレイヤー更新
-	player_->Update(stage_, enemies_);
-
-	//====================
-	// 敵の更新・死亡判定
-	//====================
+	// ① 敵の更新
 	for (size_t i = 0; i < enemies_.size(); i++) {
 
 		EnemyBase* enemy = enemies_[i];
@@ -103,49 +98,29 @@ void GameScene::Update() {
 			continue;
 		}
 
-		// 敵の更新
 		if (enemy->IsAlive()) {
 			enemy->Update();
 		}
-
-		// 敵が倒された瞬間
-		if (previousEnemyAlive_[i] && !enemy->IsAlive()) {
-
-			Vector3 position = enemy->GetWorldTransform().translation_;
-
-			CreateParticles(position);
-		}
-
-		// 生存状態を保存
-		previousEnemyAlive_[i] = enemy->IsAlive();
 	}
 
-	//========================================
-	// その他の更新
-	//========================================
+	// ② プレイヤー更新・敵との当たり判定
+	player_->Update(stage_, enemies_);
 
+	// ③ ステージ更新
 	stage_->Update();
 
-	//========================================
-	// パーティクル更新
-	//========================================
-
+	// ④ パーティクル更新
 	for (Particle* particle : particles_) {
 		particle->Update();
 	}
 
-	//========================================
-	// 終了したパーティクルを削除
-	//========================================
-
+	// ⑤ 終了したパーティクルを削除
 	particles_.erase(
 	    std::remove_if(
 	        particles_.begin(), particles_.end(),
 	        [](Particle* particle) {
 		        if (particle->IsFinished()) {
-
 			        delete particle;
-
 			        return true;
 		        }
 
