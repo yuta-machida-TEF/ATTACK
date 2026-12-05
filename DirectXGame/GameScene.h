@@ -1,11 +1,11 @@
 #pragma once
+#include "Enemy.h"
+#include "Enemy2.h"
+#include "EnemyBase.h"
+#include "GameObject.h"
 #include "Particle.h"
 #include "Player.h"
 #include "Stage.h"
-#include"GameObject.h"
-#include"Enemy.h"
-#include"Enemy2.h"
-#include"EnemyBase.h"
 #include <KamataEngine.h>
 #include <vector>
 
@@ -43,25 +43,23 @@ private:
 	//=========================
 	// 敵
 	// ========================
-	 // 敵をまとめて管理する配列
+	// 敵をまとめて管理する配列
 	std::vector<EnemyBase*> enemies_;
-
-
 
 	// 描画するオブジェクトをまとめる
 	// ポリモーフィズムで管理するオブジェクト
 	std::vector<GameObject*> gameObjects_;
 
-    //=======================
-	//プレイヤー
+	//=======================
+	// プレイヤー
 	//=======================
 	Player* player_ = nullptr;
 	//=======================
-	//ステージ
+	// ステージ
 	//=======================
 	Stage* stage_ = nullptr;
 	//=======================
-	//パーティクル
+	// パーティクル
 	//=======================
 	Particle* particle_ = nullptr;
 
@@ -86,7 +84,6 @@ private:
 	// =========================
 
 	std::vector<Particle*> particles_;
-	
 
 	// =========================
 	// 内部処理用関数

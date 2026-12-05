@@ -90,18 +90,10 @@ void GameScene::Initialize() {
 void GameScene::Update() {
 
 	// ① 敵の更新
-	for (size_t i = 0; i < enemies_.size(); i++) {
-
-		EnemyBase* enemy = enemies_[i];
-
-		if (enemy == nullptr) {
-			continue;
-		}
-
-		if (enemy->IsAlive()) {
-			enemy->Update();
-		}
+	for (EnemyBase* enemy : enemies_) {
+		enemy->Update();
 	}
+	
 
 	// ② プレイヤー更新・敵との当たり判定
 	player_->Update(stage_, enemies_);
@@ -172,10 +164,7 @@ void GameScene::Draw() {
 
 	// 敵をまとめて描画
 	for (EnemyBase* enemy : enemies_) {
-
-		if (enemy != nullptr && enemy->IsAlive()) {
-			enemy->Draw(camera_);
-		}
+		enemy->Draw(camera_);	
 	}
 
 	// ステージ

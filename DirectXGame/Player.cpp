@@ -203,9 +203,15 @@ bool Player::CheckEnemyCollision(const WorldTransform& enemyTransform, const Vec
 	// 敵が存在しない、または倒されている場合
 	//============================================================
 
+	if (enemyObject == nullptr) {
+		return false;
+	}
+
+	// 敵が生存していなければ処理を終了
 	if (!enemyObject->IsAlive()) {
 		return false;
 	}
+
 
 	//============================================================
 	// Playerの大きさ
