@@ -3,19 +3,19 @@
 #include "PlayerState.h"
 
 // 地上状態
-class PlayerGroundedState : public PlayerState {
+class PlayerIdleState : public PlayerState {
 public:
 	void Update(Player& player) override;
 };
 
 // ジャンプ状態
-class PlayerJumpState : public PlayerState {
+class playerJumpState : public PlayerState {
 public:
 	void Update(Player& player) override;
 };
 
 // 死亡状態
-class PlayerDeadState : public PlayerState {
+class playerDeadState : public PlayerState {
 public:
 	void Update(Player& player) override;
 };

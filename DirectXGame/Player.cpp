@@ -1,6 +1,10 @@
 #include "Player.h"
 #include "EnemyBase.h"
 
+#include "playerDeadState.h"
+#include "PlayerIdleState.h"
+#include "PlayerMoveState.h"
+#include "playerJumpState.h"
 #include <math/MathUtility.h>
 #include <numbers>
 
@@ -21,6 +25,9 @@ void Player::Initialize(Model* model) {
 	worldTransform_.rotation_.y = std::numbers::pi_v<float> / 2.0f;
 
 	worldTransform_.translation_ = {-12.0f, -6.5f, 0.0f};
+
+	//最初が待機状態
+	state_ = std::make_unique<PlayerIdleState>();
 }
 
 // ============================================================
@@ -312,42 +319,77 @@ void Player::ChangeState(std::unique_ptr<PlayerState> newState)
 	nextState_ = std::move(newState);
 }
 
+
+void Player::UpdateHorizontalMove() {
+
+	float moveDirection = 0.0f;
+
+	if (Input::GetInstance()->PushKey(DIK_RIGHT)) {
+		worldTransform_.translation_.x += moveSpeed_;
+		moveDirection = 1.0f;
+	}
+
+	if (Input::GetInstance()->PushKey(DIK_LEFT)) {
+		worldTransform_.translation_.x -= moveSpeed_;
+		moveDirection = -1.0f;
+	}
+
+	// 向きを変更
+	if (moveDirection != 0.0f && moveDirection != previousMoveDirection_) {
+
+		if (moveDirection > 0.0f) {
+			worldTransform_.rotation_.y = std::numbers::pi_v<float> / 2.0f;
+		} else {
+			worldTransform_.rotation_.y = -std::numbers::pi_v<float> / 2.0f;
+		}
+	}
+
+	if (moveDirection != 0.0f) {
+		previousMoveDirection_ = moveDirection;
+	}
+}
+
+
 // ============================================================
 // 更新
 // ============================================================
 
+
 void Player::Update(Stage* stage, const std::vector<EnemyBase*>& enemies) {
 
-	// ========================================================
-	// ① 前フレームの位置を保存
-	// ========================================================
+	// 死亡したらDeadStateへ
+	if (!isAlive_ && dynamic_cast<playerDeadState*>(state_.get()) == nullptr) {
 
+		ChangeState(std::make_unique<playerDeadState>());
+	}
+
+	// 次の状態があれば切り替える
+	if (nextState_) {
+		state_ = std::move(nextState_);
+	}
+
+	// 状態ごとの処理
+	if (state_) {
+		state_->Update(*this);
+	}
+
+	// 死亡していたら以降の処理をしない
+	if (!isAlive_) {
+		return;
+	}
+
+	// 前フレームの位置
 	const Vector3 previousPosition = worldTransform_.translation_;
 
-	// ========================================================
-	// ② 接地状態を解除
-	// ========================================================
-
+	// 接地状態を解除
 	isGround_ = false;
 
-	// ========================================================
-	// ④ ジャンプ入力だけ取得
-	// ========================================================
-
-	const bool jump = Input::GetInstance()->TriggerKey(DIK_UP);
-
-	// ========================================================
-	// ⑤ 重力
-	// ========================================================
-
+	// 重力
 	velocity_.y += gravity_;
 
 	worldTransform_.translation_.y += velocity_.y;
 
-	// ========================================================
-	// ⑥ 全足場との当たり判定
-	// ========================================================
-
+	// 足場との当たり判定
 	for (int y = 0; y < Stage::kMapHeight; y++) {
 		for (int x = 0; x < Stage::kMapWidth; x++) {
 
@@ -358,35 +400,20 @@ void Player::Update(Stage* stage, const std::vector<EnemyBase*>& enemies) {
 		}
 	}
 
+	// 敵との当たり判定
 	for (EnemyBase* enemy : enemies) {
 
 		if (enemy == nullptr || !enemy->IsAlive()) {
 			continue;
 		}
 
-		// ========================================================
-		// ⑦ 敵との当たり判定
-		// ========================================================
 		CheckEnemyCollision(enemy->GetWorldTransform(), enemy->GetSize(), previousPosition, enemy);
 	}
 
-	// ========================================================
-	// ⑦ ジャンプ
-	// ========================================================
-
-	if (jump && isGround_) {
-
-		velocity_.y = jumpPower_;
-
-		isGround_ = false;
-	}
-
-	// ========================================================
-	// ⑧ ワールド行列更新
-	// ========================================================
-
+	// ワールド行列更新
 	worldTransform_.UpdateMatrix();
 }
+
 
 // ============================================================
 // 描画

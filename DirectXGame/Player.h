@@ -16,8 +16,8 @@ class PlayerState;
 //Stateクラスの前方宣言
 class PlayerIdleState;
 class PlayerMoveState;
-class PlayerJumpState;
-class PlayerDeadState;
+class playerJumpState;
+class playerDeadState;
 
 
 class Player : public GameObject {
@@ -94,9 +94,10 @@ private:
 	std::unique_ptr<PlayerState> nextState_;
 
 	// 状態クラスからPlayerの内部データを利用する
-	friend class PlayerGroundedState;
-	friend class PlayerJumpState;
-	friend class PlayerDeadState;
+	friend class PlayerIdleState;
+	friend class PlayerMoveState;
+	friend class playerJumpState;
+	friend class playerDeadState;
 
 	void UpdateHorizontalMove();
 };
