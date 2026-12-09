@@ -319,7 +319,6 @@ void Player::ChangeState(std::unique_ptr<PlayerState> newState)
 	nextState_ = std::move(newState);
 }
 
-
 void Player::UpdateHorizontalMove() {
 
 	float moveDirection = 0.0f;
@@ -353,8 +352,6 @@ void Player::UpdateHorizontalMove() {
 // ============================================================
 // 更新
 // ============================================================
-
-
 void Player::Update(Stage* stage, const std::vector<EnemyBase*>& enemies) {
 
 	// 死亡したらDeadStateへ

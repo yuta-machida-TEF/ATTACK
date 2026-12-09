@@ -6,4 +6,8 @@ public:
 
 	void Update(Player& player) override;
 
+private:
+	// ジャンプを開始したか
+	bool isJumpStarted_ = false;
+
 };

@@ -21,9 +21,6 @@ void PlayerIdleState::Update(Player& player) {
 	// 上キーでジャンプ
 	if (Input::GetInstance()->TriggerKey(DIK_UP) && player.isGround_) {
 
-		player.velocity_.y = player.jumpPower_;
-		player.isGround_ = false;
-
 		player.ChangeState(std::make_unique<playerJumpState>());
 		return;
 	}

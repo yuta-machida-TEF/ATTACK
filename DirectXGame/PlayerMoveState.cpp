@@ -1,4 +1,5 @@
 #include "PlayerMoveState.h"
+#include"playerJumpState.h"
 #include "Player.h"
 #include <numbers>
 
@@ -37,4 +38,12 @@ void PlayerMoveState::Update(Player& player)
 	if (moveDirection != 0.0f) {
 		player.previousMoveDirection_ = moveDirection;
 	}
+
+	if (Input::GetInstance()->TriggerKey(DIK_UP) && player.isGround_) {
+
+		player.ChangeState(std::make_unique<playerJumpState>());
+
+		return;
+	}
+
 }
