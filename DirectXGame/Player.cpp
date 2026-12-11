@@ -317,6 +317,8 @@ bool Player::CheckEnemyCollision(const WorldTransform& enemyTransform, const Vec
 void Player::ChangeState(std::unique_ptr<PlayerState> newState)
 { 
 	nextState_ = std::move(newState);
+
+	state_->Enter(*this);
 }
 
 void Player::UpdateHorizontalMove() {

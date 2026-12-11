@@ -10,45 +10,30 @@
 
 using namespace KamataEngine;
 
-void playerJumpState::Update(Player& player) {
-	// =================================
-	// ① 死亡した場合
-	// =================================
+// ジャンプ開始時に一度だけ実行
+void playerJumpState::Enter(Player& player) {
 
+	// ジャンプ力を設定
+	player.velocity_.y = player.jumpPower_;
+
+	// 空中状態にする
+	player.isGround_ = false;
+}
+
+void playerJumpState::Update(Player& player) {
+
+	// 死亡判定
 	if (!player.isAlive_) {
 		player.ChangeState(std::make_unique<playerDeadState>());
 		return;
 	}
 
-	// =================================
-	// ② ジャンプ開始処理
-	// =================================
-
-	if (!isJumpStarted_) {
-
-		// 上方向にジャンプ力を設定
-		player.velocity_.y = player.jumpPower_;
-
-		// 空中状態にする
-		player.isGround_ = false;
-
-		// ジャンプ開始済みにする
-		isJumpStarted_ = true;
-	}
-
-	// =================================
-	// ③ 空中でも左右に移動できる
-	// =================================
-
+	// 空中で左右移動
 	player.UpdateHorizontalMove();
 
-	// =================================
-	// ④ 着地判定
-	// =================================
-
+	// 着地判定
 	if (player.isGround_ && player.velocity_.y <= 0.0f) {
 
-		// 左右キーが押されているか
 		if (Input::GetInstance()->PushKey(DIK_RIGHT) || Input::GetInstance()->PushKey(DIK_LEFT)) {
 
 			player.ChangeState(std::make_unique<PlayerMoveState>());
